@@ -96,7 +96,7 @@ Predictive performance does not establish fairness or regulatory suitability. Fu
 ## Repository Structure
 
 ```text
-Home_Credit_Risk_Prediction_Clean/
+Home_Credit_Risk_Prediction/
 │
 ├── data/
 │   ├── raw/
