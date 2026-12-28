@@ -138,13 +138,22 @@ pip install -r requirements.txt
 
 ## Limitations
 
-- The model uses historical data and may not generalise to future lending conditions.
-- Validation used a random stratified split rather than a future-period test.
+### Dataset Limitations
+- The dataset contains historical lending information and may not represent current economic or lending conditions.
 - Historical credit information is unavailable for some applicants.
-- Calibration and fairness assessments are preliminary.
-- Manual-review capacity assumptions are illustrative.
+- The target represents recorded payment difficulties and may not capture every aspect of credit default risk.
 
-The model is a portfolio demonstration of credit-risk analytics and should not be used for actual lending decisions without independent validation and appropriate governance.
+### Model Limitations
+- Validation used a single random stratified train-validation split rather than an out-of-time test.
+- Model performance on future applicants has not been independently established.
+- Calibration and fairness assessments are preliminary and require further investigation.
+- Feature importance indicates predictive associations, not causal relationships.
+
+### Business and Deployment Limitations
+- Manual-review capacity scenarios are illustrative and do not represent actual bank operational capacity.
+- The model has not undergone production testing, independent validation or formal regulatory and governance review.
+
+This project is a portfolio demonstration of credit-risk analytics. The model is intended to support further applicant assessment, not independently approve or reject loan applications. It should not be used for actual lending decisions without appropriate independent validation, fairness assessment and governance.
 
 ## Project Objective
 
