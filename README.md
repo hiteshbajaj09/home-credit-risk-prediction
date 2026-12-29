@@ -1,26 +1,37 @@
 # Home Credit — Credit Risk Prediction
 
-## Project Overview
+An end-to-end Data Science project that uses machine learning to estimate the likelihood of recorded payment difficulties among loan applicants and help financial institutions prioritise applicants for additional assessment.
 
-A machine learning project that estimates the likelihood of recorded payment difficulties among loan applicants using application information and historical credit behaviour.
+The project covers the complete analytical workflow, from business understanding and exploratory data analysis to historical credit feature engineering, model evaluation, explainability and an interactive Streamlit application.
 
-The objective is to help financial institutions prioritise applicants for additional manual assessment.
+**Project type:** Supervised Machine Learning | Binary Classification | Financial Risk Analytics
 
-This project demonstrates an end-to-end data science workflow, including exploratory data analysis, data preparation, feature engineering, model development, evaluation, explainability and business interpretation.
+**Business domain:** Banking and Credit Risk
 
-**Business use case:** Credit-risk assessment and manual-review prioritisation.
+---
 
-**Target variable:**
-- `0` — No recorded payment difficulties.
-- `1` — Recorded payment difficulties.
+## 1. Business Problem
 
-The model supports human decision-making and does not independently approve or reject loans.
+Financial institutions need to assess the potential repayment risk associated with loan applicants.
 
-## Dataset
+The objective of this project is to estimate the probability that an applicant experiences recorded payment difficulties and use the resulting risk scores to support manual assessment prioritisation.
 
-The project uses the Home Credit Default Risk dataset.
+The model predicts the following target:
 
-The datasets include:
+| Target | Meaning |
+|---|---|
+| 0 | No recorded payment difficulties |
+| 1 | Recorded payment difficulties |
+
+The model is designed as a decision-support tool. It does not independently approve or reject loan applications.
+
+## 2. Dataset
+
+This project uses the Home Credit Default Risk dataset.
+
+The analysis combines application-level information with historical credit behaviour from five supplementary datasets.
+
+**Datasets used:**
 
 - Application train and test data
 - Bureau and bureau balance
@@ -29,21 +40,29 @@ The datasets include:
 - Credit card balance
 - POS cash balance
 
-Raw datasets are kept separate from processed datasets.
+Historical datasets were aggregated to applicant level before merging to avoid many-to-many joins and preserve application-level records.
 
-## Project Workflow
+Raw datasets are kept separate from processed data.
 
-1. **Business Understanding & EDA** — Investigated target imbalance, applicant characteristics, financial variables, missing values and risk patterns.
-2. **Data Preparation** — Handled special placeholders, missing values, financial ratios and categorical variables.
-3. **Baseline Modelling** — Developed a Logistic Regression baseline using a reusable preprocessing pipeline.
-4. **Historical Feature Engineering** — Aggregated five supplementary credit datasets to applicant level.
-5. **Model Comparison** — Evaluated Logistic Regression, Random Forest and HistGradientBoosting.
-6. **Business Evaluation** — Examined review capacity, precision, recall, calibration, feature importance and fairness considerations.
-7. **Final Reporting** — Documented findings, limitations and business recommendations.
+## 3. Project Workflow
 
-## Models and Results
+The project was developed through seven structured phases.
 
-Models were evaluated on the same stratified validation split.
+| Phase | Description |
+|---|---|
+| 01 — Business Understanding & EDA | Investigated target imbalance, missing values, applicant characteristics, financial variables and risk patterns. |
+| 02 — Data Preparation | Investigated special placeholders, handled missing values, engineered financial ratios and prepared categorical variables. |
+| 03 — Baseline Modelling | Developed a Logistic Regression baseline using a reusable preprocessing pipeline. |
+| 04 — Historical Feature Engineering | Processed and aggregated five supplementary credit datasets to applicant level. |
+| 05 — Final Model Comparison | Compared Logistic Regression, Random Forest and HistGradientBoosting using consistent validation data. |
+| 06 — Business Evaluation | Examined thresholds, review capacity, precision, recall, calibration, feature importance and fairness considerations. |
+| 07 — Final Reporting | Documented analytical findings, model results, limitations and business recommendations. |
+
+An additional notebook, `08_streamlit_app.ipynb`, prepares test applicant predictions for the interactive application.
+
+## 4. Model Development and Results
+
+Three modelling approaches were compared using the same stratified training and validation split.
 
 | Model | ROC-AUC | PR-AUC | Precision | Recall | F1 |
 |---|---:|---:|---:|---:|---:|
@@ -52,13 +71,28 @@ Models were evaluated on the same stratified validation split.
 | Random Forest | 0.7547 | 0.2325 | 0.1996 | 0.5351 | 0.2908 |
 | HistGradientBoosting | **0.7779** | **0.2756** | 0.5398 | 0.0369 | 0.0690 |
 
-Precision, recall and F1 are reported at the default classification threshold of 0.50.
+*Precision, recall and F1 are reported at the default classification threshold of 0.50.*
 
-HistGradientBoosting achieved the strongest ROC-AUC and PR-AUC, making it the leading model for ranking applicants by predicted risk.
+HistGradientBoosting achieved the strongest ROC-AUC and PR-AUC among the evaluated models and was selected for the final application.
 
-## Business Evaluation
+### Threshold Evaluation
 
-A hypothetical manual-review scenario was evaluated using the top 10% of applicants ranked by HistGradientBoosting predicted risk.
+The default threshold of 0.50 resulted in high precision but low recall for HistGradientBoosting.
+
+A threshold of 0.15 was subsequently evaluated to improve the balance between precision and recall.
+
+| Metric | Result at 0.15 |
+|---|---:|
+| Precision | 26.40% |
+| Recall | 45.64% |
+| F1-score | 0.3345 |
+| Applicants flagged for review | 8,584 |
+
+The 0.15 threshold was selected based on the validation threshold analysis. It is an analytical choice for this project, not a recommended lending policy.
+
+## 5. Business Evaluation
+
+A hypothetical manual-review scenario was evaluated using the highest-risk 10% of applicants ranked by HistGradientBoosting predicted probability.
 
 | Metric | Result |
 |---|---:|
@@ -66,34 +100,105 @@ A hypothetical manual-review scenario was evaluated using the top 10% of applica
 | Precision@K | 29.54% |
 | Recall@K | 36.60% |
 
-This illustrates how risk scores can help prioritise applicants when manual-review capacity is limited.
+This illustrates how predicted risk scores can support applicant prioritisation when manual-review resources are limited.
 
-The review capacity is an illustrative assumption, not an established business policy.
+The review-capacity scenario is illustrative and does not represent an actual financial institution's operational capacity or expected financial savings.
 
-## Explainability and Responsible Use
+## 6. Explainability and Responsible Use
 
-Permutation importance identified external credit scores, financial variables and historical repayment behaviour as important predictive features.
+Permutation importance was used to understand the contribution of model features to predictive performance.
+
+Some of the most important features included:
+
+- External credit scores (`EXT_SOURCE_2`, `EXT_SOURCE_3`, `EXT_SOURCE_1`)
+- Loan and financial variables
+- Applicant age and education
+- Historical repayment behaviour
+- Outstanding bureau debt
 
 The project also examined:
+
 - Probability calibration.
 - Gender-group prediction and review-selection differences.
 - False positives and false negatives.
-- Historical-data and selection-bias limitations.
+- Historical-data availability and selection-bias limitations.
 
-Predictive performance does not establish fairness or regulatory suitability. Further independent validation, fairness testing and human oversight would be necessary before operational use.
+Feature importance represents predictive association, not causation. Differences between demographic groups require further investigation and do not, by themselves, establish discrimination or fairness.
 
-## Technology Stack
+## 7. Interactive Streamlit Application
 
-- Python
-- Pandas
-- NumPy
-- Matplotlib
-- Seaborn
-- Scikit-learn
-- Joblib
-- Jupyter Notebook
+An interactive web application was developed using Streamlit to demonstrate how the selected model's predictions can be used in an applicant assessment workflow.
 
-## Repository Structure
+### Application Features
+
+**Portfolio Overview**
+- Total number of applicants.
+- Number of applicants flagged for review.
+- Overall review rate.
+- Average predicted risk probability.
+
+**Risk Probability Distribution**
+- Visualises the distribution of predicted payment-difficulty probabilities across test applicants.
+
+**Individual Applicant Assessment**
+- Search for an applicant using their applicant ID.
+- Display the predicted payment-difficulty probability.
+- Show whether the applicant is flagged at the selected threshold.
+
+**Review Prioritisation**
+- Displays applicants ranked by predicted risk probability.
+- Allows users to view the top 10, 20, 50 or 100 applicants.
+
+**Model Information**
+- Displays validation ROC-AUC and PR-AUC.
+- Explains the selected classification threshold.
+- Communicates the intended use and limitations of the model.
+
+### Running the Streamlit Application
+
+The application uses predictions generated for the unlabeled test applicants.
+
+First, install the project dependencies:
+
+```bash
+pip install -r requirements.txt
+```
+
+Download the Home Credit datasets and place the original CSV files in `data/raw/`.
+
+Execute the project notebooks in the following order:
+
+1. `01_business_understanding_eda.ipynb` through `07_final_report.ipynb` to reproduce the analysis and modelling workflow.
+2. `08_streamlit_app.ipynb` to load the selected model, assemble applicant-level features, generate predictions and save the application input file.
+
+Ensure the following file has been generated:
+
+`reports/test_applicant_predictions.csv`
+
+Finally, run the application from the project root:
+
+```bash
+streamlit run app.py
+```
+
+Streamlit will provide a local URL through which the application can be accessed in your browser.
+
+**Note:** The generated prediction CSV and trained model files are not included in the public repository. They must be generated or made available locally before running the application.
+
+## 8. Technology Stack
+
+| Category | Tools |
+|---|---|
+| Programming | Python |
+| Data Analysis | Pandas, NumPy |
+| Data Visualisation | Matplotlib, Seaborn |
+| Machine Learning | Scikit-learn |
+| Model Persistence | Joblib |
+| Interactive Application | Streamlit |
+| Development Environment | Jupyter Notebook, VS Code |
+| Version Control | Git and GitHub |
+
+## 9. Repository Structure
 
 ```text
 Home_Credit_Risk_Prediction/
@@ -109,34 +214,25 @@ Home_Credit_Risk_Prediction/
 │   ├── 04_historical_credit_features.ipynb
 │   ├── 05_final_model_comparison.ipynb
 │   ├── 06_business_evaluation.ipynb
-│   └── 07_final_report.ipynb
+│   ├── 07_final_report.ipynb
+│   └── 08_streamlit_app.ipynb
 │
 ├── src/
+│   └── data_preparation.py
 │
 ├── models/
 │
 ├── reports/
 │   └── figures/
 │
+├── app.py
 ├── README.md
 └── requirements.txt
 ```
 
-## How to Run
+Raw datasets, processed datasets, saved models and generated applicant predictions are excluded from the public repository where appropriate to avoid unnecessarily large files and to keep generated data separate from source code.
 
-1. Clone or download the repository.
-2. Install the required Python packages.
-3. Download the Home Credit Default Risk datasets and place the original CSV files inside `data/raw/`.
-4. Open the notebooks using Jupyter Notebook or VS Code.
-5. Execute the notebooks in numerical order, from 01 to 07.
-
-Install dependencies using:
-
-```bash
-pip install -r requirements.txt
-```
-
-## Limitations
+## 10. Limitations
 
 ### Dataset Limitations
 - The dataset contains historical lending information and may not represent current economic or lending conditions.
@@ -144,17 +240,31 @@ pip install -r requirements.txt
 - The target represents recorded payment difficulties and may not capture every aspect of credit default risk.
 
 ### Model Limitations
-- Validation used a single random stratified train-validation split rather than an out-of-time test.
-- Model performance on future applicants has not been independently established.
+- Validation used a single random stratified train-validation split rather than an out-of-time evaluation.
+- Performance on future applicants has not been independently established.
 - Calibration and fairness assessments are preliminary and require further investigation.
 - Feature importance indicates predictive associations, not causal relationships.
 
 ### Business and Deployment Limitations
 - Manual-review capacity scenarios are illustrative and do not represent actual bank operational capacity.
-- The model has not undergone production testing, independent validation or formal regulatory and governance review.
+- The model and application have not undergone production testing, independent validation or formal regulatory and governance review.
+- Test applicant predictions cannot be verified against actual outcomes because the test dataset is unlabeled.
 
-This project is a portfolio demonstration of credit-risk analytics. The model is intended to support further applicant assessment, not independently approve or reject loan applications. It should not be used for actual lending decisions without appropriate independent validation, fairness assessment and governance.
+This project is a portfolio demonstration of credit-risk analytics. The model is intended to support further applicant assessment, not independently approve or reject loan applications. It should not be used for actual lending decisions without appropriate independent validation, fairness assessment, governance and human oversight.
 
-## Project Objective
+## 11. Project Objective
 
-To demonstrate practical data science skills in solving a real-world financial risk prediction problem, from raw data analysis to model evaluation and business interpretation.
+The objective is to demonstrate practical Data Science capabilities by solving a real-world financial risk prediction problem.
+
+The project demonstrates the ability to:
+
+- Translate a business problem into a machine learning task.
+- Analyse and prepare complex, relational datasets.
+- Engineer meaningful application-level and historical credit features.
+- Build reusable machine learning pipelines.
+- Evaluate imbalanced classification models.
+- Interpret predictions using explainability and business evaluation.
+- Communicate model limitations and responsible-use considerations.
+- Build an interactive application to demonstrate model outputs.
+
+**The focus is on building an explainable, reproducible and business-oriented credit-risk prediction workflow rather than optimising for a competition leaderboard.**
